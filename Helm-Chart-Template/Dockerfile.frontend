@@ -1,0 +1,15 @@
+# Step 1: Build (local)
+FROM node:18 AS build
+WORKDIR /app
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ .
+RUN npm run build
+
+# Step 2: Serve static with Tomcat
+FROM tomcat:9.0-jdk17-temurin
+RUN rm -rf /usr/local/tomcat/webapps/*
+# Put files under ROOT so they serve at "/"
+COPY --from=build /app/dist/ /usr/local/tomcat/webapps/ROOT/
+EXPOSE 8082
+CMD ["catalina.sh", "run"]
